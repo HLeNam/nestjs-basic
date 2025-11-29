@@ -10,8 +10,12 @@ import {
   Post,
   Put,
   Query,
+  // UsePipes,
+  // ValidationPipe,
 } from '@nestjs/common';
-import { Post as PostType } from 'src/posts/interfaces/post.interface';
+import { CreatePostDto } from 'src/posts/dto/create-post.dto';
+import { UpdatePostDto } from 'src/posts/dto/update-post.dto';
+import { PostExistsPipe } from 'src/posts/pipes/post-exists.pipe';
 import { PostsService } from 'src/posts/posts.service';
 
 @Controller('posts')
@@ -34,29 +38,34 @@ export class PostsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  findOne(@Param('id', ParseIntPipe, PostExistsPipe) id: number) {
     return this.postsService.findOne(id);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(
-    @Body() createPostData: Omit<PostType, 'id' | 'createdAt' | 'updatedAt'>,
-  ) {
+  // use pipe for this specific route handler
+  // @UsePipes(
+  //   new ValidationPipe({
+  //     whitelist: true,
+  //     forbidNonWhitelisted: true,
+  //   }),
+  // )
+  create(@Body() createPostData: CreatePostDto) {
     return this.postsService.create(createPostData);
   }
 
   @Put(':id')
   update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() updatePostData: Partial<Omit<PostType, 'id' | 'createdAt'>>,
+    @Param('id', ParseIntPipe, PostExistsPipe) id: number,
+    @Body() updatePostData: UpdatePostDto,
   ) {
     return this.postsService.update(id, updatePostData);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  delete(@Param('id', ParseIntPipe) id: number) {
+  delete(@Param('id', ParseIntPipe, PostExistsPipe) id: number) {
     this.postsService.remove(id);
   }
 }
