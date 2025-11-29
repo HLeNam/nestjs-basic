@@ -4,7 +4,8 @@ import { AppService } from './app.service';
 import { HelloModule } from './hello/hello.module';
 import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
-import * as joi from 'joi';
+// import * as joi from 'joi';
+import appConfig from 'src/config/app.config';
 
 /**
  *  The root module of the application --> use all the sub-modules here
@@ -14,9 +15,10 @@ import * as joi from 'joi';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true, // makes the ConfigModule available globally
-      validationSchema: joi.object({
-        APP_NAME: joi.string().default('My NestJS App'),
-      }),
+      // validationSchema: joi.object({
+      //   APP_NAME: joi.string().default('My NestJS App'),
+      // }),
+      load: [appConfig],
     }),
     HelloModule,
     UserModule,
