@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { HelloModule } from './hello/hello.module';
 import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
+import { PostsModule } from './posts/posts.module';
 // import * as joi from 'joi';
 import appConfig from 'src/config/app.config';
 
@@ -22,6 +23,7 @@ import appConfig from 'src/config/app.config';
     }),
     HelloModule,
     UserModule,
+    PostsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
