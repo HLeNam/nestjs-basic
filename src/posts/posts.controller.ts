@@ -23,8 +23,8 @@ export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
   @Get()
-  findAll(@Query('search') search?: string) {
-    const extractAllPosts = this.postsService.findAll();
+  async findAll(@Query('search') search?: string) {
+    const extractAllPosts = await this.postsService.findAll();
 
     if (search) {
       return extractAllPosts.filter(
@@ -38,7 +38,7 @@ export class PostsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe, PostExistsPipe) id: number) {
+  async findOne(@Param('id', ParseIntPipe, PostExistsPipe) id: number) {
     return this.postsService.findOne(id);
   }
 
@@ -51,12 +51,12 @@ export class PostsController {
   //     forbidNonWhitelisted: true,
   //   }),
   // )
-  create(@Body() createPostData: CreatePostDto) {
+  async create(@Body() createPostData: CreatePostDto) {
     return this.postsService.create(createPostData);
   }
 
   @Put(':id')
-  update(
+  async update(
     @Param('id', ParseIntPipe, PostExistsPipe) id: number,
     @Body() updatePostData: UpdatePostDto,
   ) {
@@ -65,7 +65,7 @@ export class PostsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  delete(@Param('id', ParseIntPipe, PostExistsPipe) id: number) {
-    this.postsService.remove(id);
+  async delete(@Param('id', ParseIntPipe, PostExistsPipe) id: number) {
+    await this.postsService.remove(id);
   }
 }

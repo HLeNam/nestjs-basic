@@ -1,38 +1,23 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Post } from './interfaces/post.interface';
+import { InjectRepository } from '@nestjs/typeorm';
+import { CreatePostDto } from 'src/posts/dto/create-post.dto';
+import { UpdatePostDto } from 'src/posts/dto/update-post.dto';
+import { Post } from 'src/posts/entities/post.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class PostsService {
-  private posts: Post[] = [
-    {
-      id: 1,
-      title: 'First Post',
-      content: 'This is the content of the first post.',
-      authorName: 'Author One',
-      createdAt: new Date(),
-    },
-    {
-      id: 2,
-      title: 'Second Post',
-      content: 'This is the content of the second post.',
-      authorName: 'Author Two',
-      createdAt: new Date(),
-    },
-    {
-      id: 3,
-      title: 'Third Post',
-      content: 'This is the content of the third post.',
-      authorName: 'Author Three',
-      createdAt: new Date(),
-    },
-  ];
+  constructor(
+    @InjectRepository(Post)
+    private readonly postRepository: Repository<Post>,
+  ) {}
 
-  findAll(): Post[] {
-    return this.posts;
+  async findAll(): Promise<Post[]> {
+    return this.postRepository.find();
   }
 
-  findOne(id: number): Post {
-    const post = this.posts.find((post) => post.id === id);
+  async findOne(id: number): Promise<Post> {
+    const post = await this.postRepository.findOneBy({ id });
     if (!post) {
       throw new NotFoundException(`Post with ID ${id} not found`);
     }
@@ -40,47 +25,45 @@ export class PostsService {
     return post;
   }
 
-  create(createPostData: Omit<Post, 'id' | 'createdAt' | 'updatedAt'>): Post {
-    const newPost: Post = {
-      id: this.getNextId(),
-      createdAt: new Date(),
-      ...createPostData,
-    };
+  async create(createPostData: CreatePostDto): Promise<Post> {
+    const newPost = this.postRepository.create({
+      title: createPostData.title,
+      content: createPostData.content,
+      authorName: createPostData.authorName,
+    });
 
-    this.posts.push(newPost);
-
-    return newPost;
+    return this.postRepository.save(newPost);
   }
 
-  update(
-    id: number,
-    updatePostData: Partial<Omit<Post, 'id' | 'createdAt'>>,
-  ): Post {
-    const postIndex = this.posts.findIndex((post) => post.id === id);
-    if (postIndex === -1) {
-      throw new NotFoundException(`Post with ID ${id} not found`);
-    }
-    const updatedPost = {
-      ...this.posts[postIndex],
-      ...updatePostData,
-    };
-    this.posts[postIndex] = updatedPost;
-    return updatedPost;
-  }
+  async update(id: number, updatePostData: UpdatePostDto): Promise<Post> {
+    const post = await this.postRepository.findOneBy({ id });
 
-  remove(id: number): void {
-    const postIndex = this.posts.findIndex((post) => post.id === id);
-
-    if (postIndex === -1) {
+    if (!post) {
       throw new NotFoundException(`Post with ID ${id} not found`);
     }
 
-    this.posts.splice(postIndex, 1);
+    if (updatePostData.title) {
+      post.title = updatePostData.title;
+    }
+
+    if (updatePostData.content) {
+      post.content = updatePostData.content;
+    }
+
+    if (updatePostData.authorName) {
+      post.authorName = updatePostData.authorName;
+    }
+
+    return this.postRepository.save(post);
   }
 
-  private getNextId(): number {
-    return this.posts.length > 0
-      ? Math.max(...this.posts.map((post) => post.id)) + 1
-      : 1;
+  async remove(id: number): Promise<void> {
+    const post = await this.postRepository.findOneBy({ id });
+
+    if (!post) {
+      throw new NotFoundException(`Post with ID ${id} not found`);
+    }
+
+    await this.postRepository.remove(post);
   }
 }

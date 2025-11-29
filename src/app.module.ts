@@ -7,6 +7,8 @@ import { ConfigModule } from '@nestjs/config';
 import { PostsModule } from './posts/posts.module';
 // import * as joi from 'joi';
 import appConfig from 'src/config/app.config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Post } from 'src/posts/entities/post.entity';
 
 /**
  *  The root module of the application --> use all the sub-modules here
@@ -20,6 +22,16 @@ import appConfig from 'src/config/app.config';
       //   APP_NAME: joi.string().default('My NestJS App'),
       // }),
       load: [appConfig],
+    }),
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      host: 'localhost',
+      port: 5432,
+      username: 'postgres',
+      password: '123456789',
+      database: 'nestjs-basic',
+      entities: [Post], // register the entities here
+      synchronize: true, // auto create table once entity is created (only for dev)
     }),
     HelloModule,
     UserModule,
